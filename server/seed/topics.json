@@ -1,0 +1,85 @@
+{
+  "_note": "Course topics for AdaptEd. Topic ids match server/seed/questions.json.",
+  "topics": [
+    {
+      "id": "t1",
+      "title": "Foundations and principles of HCI",
+      "order": 1,
+      "dueOffsetDays": 2,
+      "prerequisites": [],
+      "description": "Usability goals, user-centred design, Norman's principles, Nielsen's heuristics and Shneiderman's golden rules."
+    },
+    {
+      "id": "t2",
+      "title": "The human: perception, cognition and motor skills",
+      "order": 2,
+      "dueOffsetDays": 4,
+      "prerequisites": [
+        "t1"
+      ],
+      "description": "Memory, attention, perception, Fitts's and Hick's laws, errors, cognitive load and cognitive models such as GOMS and KLM."
+    },
+    {
+      "id": "t3",
+      "title": "Interaction styles, devices and interface types",
+      "order": 3,
+      "dueOffsetDays": 6,
+      "prerequisites": [
+        "t1"
+      ],
+      "description": "Command line, menus, forms, direct manipulation, touch, voice, VR/AR, input and output devices, widgets, layout and navigation."
+    },
+    {
+      "id": "t4",
+      "title": "User research and task analysis",
+      "order": 4,
+      "dueOffsetDays": 8,
+      "prerequisites": [
+        "t1"
+      ],
+      "description": "Interviews, surveys, observation, personas, empathy and journey maps, requirements, user stories, MoSCoW and hierarchical task analysis."
+    },
+    {
+      "id": "t5",
+      "title": "Design process and prototyping",
+      "order": 5,
+      "dueOffsetDays": 10,
+      "prerequisites": [
+        "t3",
+        "t4"
+      ],
+      "description": "Process models, ideation, low and high-fidelity prototypes, design rationale, design systems and Dix's design rules."
+    },
+    {
+      "id": "t6",
+      "title": "Evaluation methods and usability testing",
+      "order": 6,
+      "dueOffsetDays": 12,
+      "prerequisites": [
+        "t5"
+      ],
+      "description": "Heuristic evaluation, cognitive walkthrough, usability tests, SUS, metrics, experimental design and basic statistics."
+    },
+    {
+      "id": "t7",
+      "title": "Accessibility and universal design",
+      "order": 7,
+      "dueOffsetDays": 14,
+      "prerequisites": [
+        "t2",
+        "t5"
+      ],
+      "description": "WCAG, contrast, keyboard access, screen readers, ARIA, inclusive design and the principles of universal design."
+    },
+    {
+      "id": "t8",
+      "title": "Ethics, privacy and adaptive interaction",
+      "order": 8,
+      "dueOffsetDays": 16,
+      "prerequisites": [
+        "t6"
+      ],
+      "description": "Dark patterns, privacy by design, consent, algorithmic bias, explainability, adaptive interfaces and human-AI interaction."
+    }
+  ]
+}

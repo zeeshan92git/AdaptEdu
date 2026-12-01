@@ -1,0 +1,181 @@
+{
+  "_note": "Curated HCI study resources for AdaptEd (t1-t8). All external content is linked with source and licence attribution, never copied.",
+  "resources": [
+    {
+      "topicId": "t1",
+      "title": "10 Usability Heuristics for User Interface Design",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "type": "article",
+      "source": "Nielsen Norman Group",
+      "license": "External link (NN/g)",
+      "estimatedMinutes": 12,
+      "difficulty": "easy",
+      "order": 1
+    },
+    {
+      "topicId": "t1",
+      "title": "Usability 101: Introduction to Usability",
+      "url": "https://www.nngroup.com/articles/usability-101-introduction-to-usability/",
+      "type": "article",
+      "source": "Nielsen Norman Group",
+      "license": "External link (NN/g)",
+      "estimatedMinutes": 8,
+      "difficulty": "easy",
+      "order": 2
+    },
+    {
+      "topicId": "t2",
+      "title": "Fitts's Law and Its Applications in UX",
+      "url": "https://www.youtube.com/watch?v=M-9FbUJk6tI",
+      "type": "video",
+      "source": "Nielsen Norman Group (YouTube)",
+      "license": "YouTube Standard",
+      "estimatedMinutes": 4,
+      "difficulty": "easy",
+      "order": 1
+    },
+    {
+      "topicId": "t2",
+      "title": "Minimize Cognitive Load to Maximize Usability",
+      "url": "https://www.nngroup.com/articles/minimize-cognitive-load/",
+      "type": "article",
+      "source": "Nielsen Norman Group",
+      "license": "External link (NN/g)",
+      "estimatedMinutes": 10,
+      "difficulty": "medium",
+      "order": 2
+    },
+    {
+      "topicId": "t3",
+      "title": "UI Copy & Interaction Design Basics",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn/Accessibility/HTML",
+      "type": "article",
+      "source": "MDN Web Docs",
+      "license": "CC BY-SA 2.5",
+      "estimatedMinutes": 15,
+      "difficulty": "easy",
+      "order": 1
+    },
+    {
+      "topicId": "t3",
+      "title": "Direct Manipulation vs. Command-Line Interfaces",
+      "url": "https://www.nngroup.com/articles/direct-manipulation/",
+      "type": "article",
+      "source": "Nielsen Norman Group",
+      "license": "External link (NN/g)",
+      "estimatedMinutes": 10,
+      "difficulty": "medium",
+      "order": 2
+    },
+    {
+      "topicId": "t4",
+      "title": "UX Research Cheat Sheet",
+      "url": "https://www.nngroup.com/articles/ux-research-cheat-sheet/",
+      "type": "article",
+      "source": "Nielsen Norman Group",
+      "license": "External link (NN/g)",
+      "estimatedMinutes": 10,
+      "difficulty": "easy",
+      "order": 1
+    },
+    {
+      "topicId": "t4",
+      "title": "Task Analysis: Support Users in Achieving Their Goals",
+      "url": "https://www.nngroup.com/articles/task-analysis/",
+      "type": "article",
+      "source": "Nielsen Norman Group",
+      "license": "External link (NN/g)",
+      "estimatedMinutes": 12,
+      "difficulty": "medium",
+      "order": 2
+    },
+    {
+      "topicId": "t5",
+      "title": "Paper Prototyping: How to Create & Usability-Test Simple UI Prototypes",
+      "url": "https://www.youtube.com/watch?v=J_7z9xH4mQo",
+      "type": "video",
+      "source": "Nielsen Norman Group (YouTube)",
+      "license": "YouTube Standard",
+      "estimatedMinutes": 6,
+      "difficulty": "easy",
+      "order": 1
+    },
+    {
+      "topicId": "t5",
+      "title": "UX Prototyping: 5 Factors for Selecting the Right Tool",
+      "url": "https://www.youtube.com/watch?v=Sh_688UMYHE",
+      "type": "video",
+      "source": "Nielsen Norman Group (YouTube)",
+      "license": "YouTube Standard",
+      "estimatedMinutes": 5,
+      "difficulty": "medium",
+      "order": 2
+    },
+    {
+      "topicId": "t6",
+      "title": "Usability Testing 101",
+      "url": "https://www.youtube.com/watch?v=1uT1Y3h2w2k",
+      "type": "video",
+      "source": "Nielsen Norman Group (YouTube)",
+      "license": "YouTube Standard",
+      "estimatedMinutes": 5,
+      "difficulty": "easy",
+      "order": 1
+    },
+    {
+      "topicId": "t6",
+      "title": "Usability Testing with 5 Users: Design Process",
+      "url": "https://www.youtube.com/watch?v=4T19x3rK7wA",
+      "type": "video",
+      "source": "Nielsen Norman Group (YouTube)",
+      "license": "YouTube Standard",
+      "estimatedMinutes": 4,
+      "difficulty": "medium",
+      "order": 2
+    },
+    {
+      "topicId": "t7",
+      "title": "Introduction to Web Accessibility",
+      "url": "https://www.w3.org/WAI/fundamentals/accessibility-intro/",
+      "type": "article",
+      "source": "W3C WAI",
+      "license": "W3C Document License",
+      "estimatedMinutes": 10,
+      "difficulty": "easy",
+      "order": 1
+    },
+    {
+      "topicId": "t7",
+      "title": "WCAG 2 Overview",
+      "url": "https://www.w3.org/WAI/standards-guidelines/wcag/",
+      "type": "practice",
+      "source": "W3C WAI",
+      "license": "W3C Document License",
+      "estimatedMinutes": 12,
+      "difficulty": "medium",
+      "order": 2
+    },
+    {
+      "topicId": "t8",
+      "title": "Deceptive Patterns in UX: How to Recognize and Avoid Them",
+      "url": "https://www.nngroup.com/articles/deceptive-patterns/",
+      "type": "article",
+      "source": "Nielsen Norman Group",
+      "license": "External link (NN/g)",
+      "estimatedMinutes": 12,
+      "difficulty": "easy",
+      "order": 1
+    },
+    {
+      "topicId": "t8",
+      "title": "Trustworthy & Explainable Adaptive Interfaces",
+      "url": "https://www.nngroup.com/articles/explainable-ai/",
+      "type": "article",
+      "source": "Nielsen Norman Group",
+      "license": "External link (NN/g)",
+      "estimatedMinutes": 10,
+      "difficulty": "medium",
+      "order": 2
+    }
+  ]
+}
