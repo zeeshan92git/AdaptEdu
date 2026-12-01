@@ -30,8 +30,13 @@ app.use(async (req, res, next) => {
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', app: 'AdaptEd API' });
+  res.json({ status: 'ok', app: 'AdaptEdu API' });
 });
+
+app.get('/', (req, res) => {
+  res.send('AdaptEdu backend API is running successfully!');
+});
+
 
 // Auth routes
 app.post('/api/auth/register', authController.register);
