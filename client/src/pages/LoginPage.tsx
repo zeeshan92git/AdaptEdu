@@ -20,7 +20,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 }
 
 export default function LoginPage() {
-  const { user, login } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
