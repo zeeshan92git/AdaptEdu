@@ -22,6 +22,13 @@ async function getDashboard(req, res) {
 
     // A topic is considered completed if it's in collapsedTopicIds or has a quiz attempt >= 80%
     const completedTopicIds = new Set(layoutState.collapsedTopicIds || []);
+
+    // Add any topic where the student scored 80% or higher in either mode of adaptive or static
+    for (const a of attempts) {
+      if (a.score >= 80) {
+        completedTopicIds.add(a.topicId);
+      }
+    }
     const latestScores = {};
     for (const a of attempts) {
       if (latestScores[a.topicId] === undefined) {
