@@ -16,7 +16,7 @@ export default function ConfirmDialog({ title, message, detail, confirmLabel, on
   return (
     <div className="modal-backdrop" onClick={onCancel}>
       <div className="modal stack" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" onClick={(e) => e.stopPropagation()}>
-        <h2 id="dlg-title" style={{ fontSize: '1.25rem' }}>{title}</h2>
+        <h2 id="dlg-title">{title}</h2>
         <p>{message}</p>
         {detail && <p className="subtle">{detail}</p>}
         <div className="row">

@@ -5,8 +5,8 @@ export default function NotFoundPage() {
   return (
     <AuthShell>
       <div className="center">
-        <h1 style={{ fontSize: '3rem' }}>404</h1>
-        <p>This page doesn't exist.</p>
+        <h1>This page doesn't exist</h1>
+        <p className="subtle">The address may be mistyped, or the page may have moved.</p>
         <Link className="btn btn-primary" to="/dashboard">Go to dashboard</Link>
       </div>
     </AuthShell>

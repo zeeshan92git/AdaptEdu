@@ -41,7 +41,7 @@ export interface QuizQuestion { _id: string; questionCode: string; text: string;
 
 export interface QuizFeedback {
   questionId: string; questionCode: string; text: string; options: string[];
-  selectedIndex: number; correctIndex: number; isCorrect: boolean; explanation: string;
+  selectedIndex: number | null; correctIndex: number; isCorrect: boolean; explanation: string;
 }
 
 export interface QuizResult {

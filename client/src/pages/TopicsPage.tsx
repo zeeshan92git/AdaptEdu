@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { DashboardData, Topic } from '../types';
 import { ErrorState, Loading } from '../components/States';
+import ProgressBar from '../components/ProgressBar';
+import TopicArt from '../components/TopicArt';
+import Icon from '../components/Icon';
 
 export default function TopicsPage() {
   const [topics, setTopics] = useState<Topic[] | null>(null);
@@ -29,22 +32,26 @@ export default function TopicsPage() {
         {topics.map((t) => {
           const p = progress.find((x) => x.topicId === t.topicId);
           return (
-            <article key={t.topicId} className="card stack">
-              <div className="row between">
-                <span className="badge">Topic {t.order}</span>
-                {p?.isCompleted && <span className="badge badge-success">✓ Completed</span>}
+            <article key={t.topicId} className="topic-card" data-topic={t.topicId}>
+              <div className="topic-cover">
+                <span>Topic {t.order}</span>
+                <TopicArt topicId={t.topicId} />
               </div>
-              <h2 style={{ margin: 0 }}><Link to={`/topics/${t.topicId}`} style={{ color: 'var(--text)', textDecoration: 'none' }}>{t.title}</Link></h2>
-              <p className="subtle">{t.description}</p>
-              {p && (
-                <div>
-                  <div className="progress-label"><span>{p.completedResources} of {p.totalResources} resources</span><span>{p.percent}%</span></div>
-                  <div className="track" aria-hidden="true"><div className="fill" style={{ width: `${p.percent}%` }} /></div>
+              <div className="topic-body">
+                <h2><Link to={`/topics/${t.topicId}`}>{t.title}</Link></h2>
+                <p className="subtle">{t.description}</p>
+                <div className="push">
+                  {p && (
+                    <>
+                      <div className="progress-label"><span>{p.completedResources} of {p.totalResources} resources</span><span>{p.percent}%</span></div>
+                      <ProgressBar percent={p.percent} />
+                    </>
+                  )}
                 </div>
-              )}
-              <div className="row" style={{ marginTop: 'auto' }}>
-                <Link className="btn btn-primary btn-sm" to={`/topics/${t.topicId}`}>Study topic</Link>
-                <Link className="btn btn-outline btn-sm" to={`/quizzes/${t.topicId}`}>Take quiz</Link>
+                <div className="row between">
+                  <Link className="btn btn-outline btn-sm" to={`/quizzes/${t.topicId}`}>Take quiz<span className="sr-only">: {t.title}</span></Link>
+                  {p?.isCompleted && <span className="badge badge-success"><Icon name="check" size={14} /> Completed</span>}
+                </div>
               </div>
             </article>
           );

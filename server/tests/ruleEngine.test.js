@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { evaluateOnLogin, evaluateOnQuizSubmit, selectNextStep, pushHistory } = require('../src/services/ruleEngine');
+const { DEFAULT_WIDGET_ORDER } = require('../src/config/thresholds');
 
 test('evaluateOnQuizSubmit promotes topic to Focus topics when score < 60% in adaptive mode', () => {
   const initial = { widgetOrder: ['focusTopics', 'continueLearning'], focusTopics: [], collapsedTopicIds: [], locked: false, history: [] };
@@ -66,4 +67,14 @@ test('pushHistory caps history at 10 snapshots', () => {
   }
   assert.equal(hist.length, 10);
   assert.equal(hist[0].id, 5);
+});
+
+test('Focus topics leads the dashboard only while there is a weak topic', () => {
+  const submit = (layoutState, score) =>
+    evaluateOnQuizSubmit({ mode: 'adaptive', layoutState, topicId: 't3', score }).layoutState;
+  assert.equal(DEFAULT_WIDGET_ORDER[0], 'continueLearning');
+  const weak = submit({ widgetOrder: DEFAULT_WIDGET_ORDER, focusTopics: [], collapsedTopicIds: [], history: [] }, 40);
+  assert.equal(weak.widgetOrder[0], 'focusTopics');
+  assert.deepEqual(weak.history[0].widgetOrder, DEFAULT_WIDGET_ORDER);
+  assert.deepEqual(submit(weak, 90).widgetOrder, DEFAULT_WIDGET_ORDER);
 });

@@ -4,7 +4,7 @@ const answerSchema = new mongoose.Schema(
   {
     questionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Question', required: true },
     questionCode: { type: String, required: true },
-    selectedIndex: { type: Number, required: true },
+    selectedIndex: { type: Number, default: null }, // null = not answered
     correctIndex: { type: Number, required: true },
     isCorrect: { type: Boolean, required: true },
   },
