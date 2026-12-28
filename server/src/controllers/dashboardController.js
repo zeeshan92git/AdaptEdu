@@ -4,7 +4,7 @@ const Event = require('../models/Event');
 const QuizAttempt = require('../models/QuizAttempt');
 const LayoutState = require('../models/LayoutState');
 const { DEFAULT_WIDGET_ORDER } = require('../config/thresholds');
-const { createSnapshot, pushHistory, selectNextStep } = require('../services/ruleEngine');
+const { createSnapshot, pushHistory, selectNextStep, widgetOrderFor } = require('../services/ruleEngine');
 
 async function getDashboard(req, res) {
   try {
@@ -68,7 +68,7 @@ async function getDashboard(req, res) {
     return res.json({
       mode: req.user.mode,
       layout: {
-        widgetOrder: req.user.mode === 'static' ? DEFAULT_WIDGET_ORDER : layoutState.widgetOrder,
+        widgetOrder: req.user.mode === 'static' ? DEFAULT_WIDGET_ORDER : widgetOrderFor(layoutState.focusTopics),
         focusTopics: req.user.mode === 'static' ? [] : layoutState.focusTopics,
         collapsedTopicIds: req.user.mode === 'static' ? [] : layoutState.collapsedTopicIds,
         locked: layoutState.locked,

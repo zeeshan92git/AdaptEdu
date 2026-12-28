@@ -2,19 +2,21 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from '../components/ThemeToggle';
-import Footer from '../components/Footer';
+import { Brand } from '../components/Layout';
+import TopicArt, { TOPIC_IDS } from '../components/TopicArt';
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="auth-wrap">
-      <header className="nav">
-        <div className="nav-inner">
-          <span className="brand">AdaptEdu</span>
-          <div style={{ marginLeft: 'auto' }}><ThemeToggle /></div>
-        </div>
-      </header>
-      <main className="auth-main" id="main">{children}</main>
-      <Footer />
+    <div className="auth">
+      <div className="mosaic" aria-hidden="true">
+        {TOPIC_IDS.map((id, i) => (
+          <div key={id} className="tile" data-topic={id} style={{ animationDelay: `${i * 50}ms` }}><TopicArt topicId={id} /></div>
+        ))}
+      </div>
+      <div className="auth-side">
+        <header className="auth-top"><span className="brand"><Brand /></span><ThemeToggle /></header>
+        <main className="auth-main" id="main">{children}</main>
+      </div>
     </div>
   );
 }
@@ -48,13 +50,13 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <div className="card auth-card stack" style={{ padding: 28 }}>
+      <div className="stack" style={{ gap: 24 }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem' }}>Log in to AdaptEdu</h1>
-          <p className="subtle">Your learning dashboard for Human-Computer Interaction.</p>
+          <h1>Pick up where you left off</h1>
+          <p className="subtle" style={{ marginTop: 10 }}>Log in to your Human-Computer Interaction course.</p>
         </div>
         {error && (
-          <div className="alert alert-error" role="alert" style={{ margin: 0 }}>
+          <div className="alert alert-error" role="alert">
             <div>
               <div className="alert-title">Log in failed</div>
               <p>We couldn't log you in. {error}</p>

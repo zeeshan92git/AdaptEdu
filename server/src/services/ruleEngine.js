@@ -36,6 +36,12 @@ function pushHistory(history = [], snapshot) {
   return next.length > MAX_LAYOUT_HISTORY ? next.slice(next.length - MAX_LAYOUT_HISTORY) : next;
 }
 
+/** Focus topics leads the dashboard only while there is a weak topic; otherwise course order. */
+function widgetOrderFor(focusTopics) {
+  if (!focusTopics || focusTopics.length === 0) return [...DEFAULT_WIDGET_ORDER];
+  return ['focusTopics', ...DEFAULT_WIDGET_ORDER.filter((w) => w !== 'focusTopics')];
+}
+
 function canAdapt(mode, layoutState) {
   return mode === 'adaptive' && !(layoutState && layoutState.locked);
 }
@@ -54,18 +60,15 @@ function evaluateOnQuizSubmit({ mode, layoutState = {}, topicId, topicTitle, sco
   const title = topicTitle || topicId;
   const focusTopics = clone(layoutState.focusTopics) || [];
   const collapsed = clone(layoutState.collapsedTopicIds) || [];
-  const widgetOrder = clone(layoutState.widgetOrder) || [...DEFAULT_WIDGET_ORDER];
   let reason = null;
   let nextFocus = focusTopics;
   let nextCollapsed = collapsed;
-  let nextOrder = widgetOrder;
 
   if (score < FOCUS_SCORE_THRESHOLD) {
     if (layoutState.autoPromoteWeak === false) return unchanged(layoutState);
     const why = `quiz score below ${FOCUS_SCORE_THRESHOLD}%`;
     nextFocus = [{ topicId, score, reason: why }, ...focusTopics.filter((f) => f.topicId !== topicId)];
     nextCollapsed = collapsed.filter((id) => id !== topicId);
-    nextOrder = ['focusTopics', ...widgetOrder.filter((w) => w !== 'focusTopics')];
     reason = `${title} moved to Focus topics. Why? Your last quiz score was ${score}%, below the ${FOCUS_SCORE_THRESHOLD}% threshold.`;
   } else if (score >= COMPLETE_SCORE_THRESHOLD) {
     const wasFocus = focusTopics.some((f) => f.topicId === topicId);
@@ -84,7 +87,7 @@ function evaluateOnQuizSubmit({ mode, layoutState = {}, topicId, topicTitle, sco
     reason,
     layoutState: {
       ...layoutState,
-      widgetOrder: nextOrder,
+      widgetOrder: widgetOrderFor(nextFocus),
       focusTopics: nextFocus,
       collapsedTopicIds: nextCollapsed,
       banner: { active: true, message: reason },
@@ -141,4 +144,4 @@ function selectNextStep({ topics = [], resources = [], completedResourceIds = ne
   return { topic, resource };
 }
 
-module.exports = { createSnapshot, pushHistory, evaluateOnQuizSubmit, evaluateOnLogin, selectNextStep };
+module.exports = { widgetOrderFor, createSnapshot, pushHistory, evaluateOnQuizSubmit, evaluateOnLogin, selectNextStep };

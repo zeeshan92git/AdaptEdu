@@ -33,8 +33,9 @@ Demo accounts (password `adapted123`): `teacher@adapted.edu`, `adaptive@adapted.
 Only questions with status `approved` are served; approve reviewed questions with `node seed/approve.js <T1..T8|all>` then re-run `npm run seed`.
 
 ## Adaptation rules (`server/src/config/thresholds.js`)
-- Quiz score < 60% → topic moves to Focus topics, with a banner explaining why (Undo / Keep).
-- Quiz score ≥ 80% → topic marked completed.
+- Quiz score < 60% → topic is added to Focus topics, which moves above Continue learning, with a banner explaining why (Undo / Keep).
+- Quiz score ≥ 80% → topic marked completed and collapsed in Progress overview.
+- Quizzes pick 10 approved questions per attempt: unseen first, mixed difficulty, and few whose correct option is the longest. Unanswered questions count as wrong.
 - 7+ days inactive → "Welcome back" recap with "Continue where I stopped".
 - Lock layout stops changes; Reset returns to default order (with confirmation). Static users never see changes.
 

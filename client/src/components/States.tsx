@@ -1,8 +1,13 @@
+/** Skeleton in the shape of a page, so content does not jump when it arrives. */
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
-    <div className="center" role="status" aria-live="polite">
-      <div className="spinner" aria-hidden="true" />
-      <span className="subtle">{label}…</span>
+    <div className="skeleton" role="status">
+      <span className="sr-only">{label}…</span>
+      <div className="bone bone-head" />
+      <div className="grid-dash" aria-hidden="true">
+        <div className="col"><div className="bone bone-lg" /><div className="bone" /></div>
+        <div className="col"><div className="bone" /><div className="bone bone-lg" /></div>
+      </div>
     </div>
   );
 }

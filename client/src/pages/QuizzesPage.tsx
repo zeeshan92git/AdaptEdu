@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { DashboardData } from '../types';
 import { ErrorState, Loading } from '../components/States';
+import TopicArt from '../components/TopicArt';
+import ScoreRing from '../components/ScoreRing';
 
 export default function QuizzesPage() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -16,27 +18,25 @@ export default function QuizzesPage() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Quizzes</h1><p className="subtle">Each quiz has up to 10 reviewed questions. Answers are explained after you submit.</p></div>
+        <div><h1>Quizzes</h1><p className="subtle">Each quiz has 10 questions, and favours ones you haven't seen. Answers are explained after you submit.</p></div>
       </div>
-      <div className="card table-wrap">
-        <table>
-          <thead><tr><th scope="col">Topic</th><th scope="col">Latest score</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
-          <tbody>
-            {data.progressOverview.map((p) => {
-              const s = p.latestScore;
-              const status = s === null ? { t: 'Not taken', c: 'badge' } : s >= 80 ? { t: 'Mastered', c: 'badge-success' } : s < 60 ? { t: 'Needs focus', c: 'badge-danger' } : { t: 'In progress', c: 'badge-warning' };
-              return (
-                <tr key={p.topicId}>
-                  <td>{p.title}</td>
-                  <td>{s === null ? '—' : `${s}%`}</td>
-                  <td><span className={`badge ${status.c}`}>{status.t}</span></td>
-                  <td style={{ textAlign: 'right' }}><Link className="btn btn-primary btn-sm" to={`/quizzes/${p.topicId}`}>{s === null ? 'Take quiz' : 'Retake'}</Link></td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ul className="plain stack">
+        {data.progressOverview.map((p) => {
+          const s = p.latestScore;
+          const status = s === null ? { t: 'Not taken yet', c: '' } : s >= 80 ? { t: 'Mastered', c: 'badge-success' } : s < 60 ? { t: 'Needs focus', c: 'badge-danger' } : { t: 'Nearly there', c: 'badge-warning' };
+          return (
+            <li key={p.topicId} className="quiz-row" data-topic={p.topicId}>
+              <div className="art-tile"><TopicArt topicId={p.topicId} /></div>
+              <div>
+                <h2>{p.title}</h2>
+                <span className={`badge ${status.c}`} style={{ marginTop: 6 }}>{status.t}</span>
+              </div>
+              <div><span className="sr-only">Latest score: {s === null ? 'none' : ''}</span>{s !== null && <ScoreRing score={s} size={60} />}</div>
+              <Link className="btn btn-primary btn-sm" to={`/quizzes/${p.topicId}`}>{s === null ? 'Take quiz' : 'Retake'}<span className="sr-only">: {p.title}</span></Link>
+            </li>
+          );
+        })}
+      </ul>
     </>
   );
 }

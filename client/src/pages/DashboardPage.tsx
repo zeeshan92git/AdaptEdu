@@ -6,6 +6,11 @@ import type { DashboardData, Resource, Topic } from '../types';
 import { Empty, ErrorState, Loading } from '../components/States';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { ResourceMeta } from '../components/ResourceCard';
+import CoursePath from '../components/CoursePath';
+import Icon from '../components/Icon';
+import ProgressBar from '../components/ProgressBar';
+import TopicArt from '../components/TopicArt';
+import { useFlip } from '../hooks/useFlip';
 
 const FEEDBACK_URL = import.meta.env.VITE_FEEDBACK_URL || 'https://forms.gle/xaGKG9upn5KKBBrG9';
 const MAIN_WIDGETS = ['focusTopics', 'continueLearning'];
@@ -18,6 +23,11 @@ function dueLabel(date: string) {
   return { text: `Due ${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`, cls: 'badge' };
 }
 
+function greeting() {
+  const h = new Date().getHours();
+  return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -26,6 +36,8 @@ export default function DashboardPage() {
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+
+  const gridRef = useFlip<HTMLDivElement>();
 
   const load = useCallback(() => {
     setError('');
@@ -51,27 +63,55 @@ export default function DashboardPage() {
   const titleOf = (id: string) => data.progressOverview.find((p) => p.topicId === id)?.title ?? id;
   const next = data.continueLearning as { topic: Topic; resource: Resource | null } | null;
   const adaptive = data.mode === 'adaptive';
-  const order = layout.widgetOrder.length ? layout.widgetOrder : ['focusTopics', 'continueLearning', 'dueSoon', 'progressOverview'];
+  const order = layout.widgetOrder.length ? layout.widgetOrder : ['continueLearning', 'focusTopics', 'dueSoon', 'progressOverview'];
+
+  const collapsed = data.progressOverview.filter((p) => layout.collapsedTopicIds.includes(p.topicId));
+  const active = data.progressOverview.filter((p) => !layout.collapsedTopicIds.includes(p.topicId));
+
+  const progressItem = (p: DashboardData['progressOverview'][number]) => (
+    <div className="progress-item" key={p.topicId} data-topic={p.topicId}>
+      <div className="progress-label">
+        <Link to={`/topics/${p.topicId}`}>
+          {p.title}{p.isCompleted && <span className="sr-only"> (completed)</span>}
+          {p.isCompleted && <> <Icon name="check" size={14} /></>}
+        </Link>
+        <span>{p.percent}%</span>
+      </div>
+      <ProgressBar percent={p.percent} label={`${p.title} progress`} />
+    </div>
+  );
+
+  const main = order.filter((w) => MAIN_WIDGETS.includes(w));
+  const side = order.filter((w) => !MAIN_WIDGETS.includes(w));
+  const doneCount = data.progressOverview.filter((p) => p.isCompleted).length;
+  const total = data.progressOverview.length;
+  const heroTopic = next?.topic?.topicId ?? data.progressOverview[total - 1]?.topicId;
+
+  // The first card gets the most room and its topic's colour; the others stay compact.
+  const cardClass = (w: string) => {
+    const justMoved = w === 'focusTopics' && layout.banner.active && layout.focusTopics.length > 0;
+    return `card${main[0] === w ? ' lead' : ''}${justMoved ? ' moved' : ''}`;
+  };
 
   const widgets: Record<string, JSX.Element> = {
     focusTopics: (
-      <section className="card" aria-labelledby="w-focus" key="focusTopics">
+      <section className={cardClass('focusTopics')} data-flip="focusTopics" data-topic={layout.focusTopics[0]?.topicId} aria-labelledby="w-focus" key="focusTopics">
         <h2 id="w-focus">Focus topics</h2>
         {layout.focusTopics.length === 0 ? (
           <Empty>No weak topics yet. Take a quiz and AdaptEdu will suggest what to focus on.</Empty>
         ) : (
-          <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          <ul className="plain stack">
             {layout.focusTopics.map((f) => (
-              <li key={f.topicId} className="row between">
+              <li key={f.topicId} className="focus-row">
                 <div>
-                  <Link to={`/topics/${f.topicId}`} onClick={() => logEvent('widget_click', { topicId: f.topicId, value: { widget: 'focusTopics' } })} style={{ fontWeight: 600, color: 'var(--text)' }}>
+                  <Link to={`/topics/${f.topicId}`} onClick={() => logEvent('widget_click', { topicId: f.topicId, value: { widget: 'focusTopics' } })}>
                     {titleOf(f.topicId)}
                   </Link>
                   <p className="subtle">Why: {f.reason}</p>
                 </div>
-                <div className="row" style={{ gap: 6 }}>
-                  <span className="badge badge-warning">Score {f.score}%</span>
-                  <span className="badge badge-primary">Moved by AdaptEdu</span>
+                <div className="row">
+                  <span className="badge badge-danger">Score {f.score}%</span>
+                  <Link className="btn btn-outline btn-sm" to={`/quizzes/${f.topicId}`}>Retake quiz<span className="sr-only">: {titleOf(f.topicId)}</span></Link>
                 </div>
               </li>
             ))}
@@ -80,20 +120,20 @@ export default function DashboardPage() {
       </section>
     ),
     continueLearning: (
-      <section className="card" aria-labelledby="w-continue" key="continueLearning">
+      <section className={cardClass('continueLearning')} data-flip="continueLearning" data-topic={next?.topic?.topicId} aria-labelledby="w-continue" key="continueLearning">
         <h2 id="w-continue">Continue learning</h2>
         {!next || !next.topic ? (
           <Empty>You've completed every topic. Great work!</Empty>
         ) : (
           <div className="stack">
-            <div className="row"><span className="badge badge-success">Next step</span><strong>{next.topic.title}</strong></div>
+            <p>Next step: <strong>{next.topic.title}</strong></p>
             {next.resource ? (
               <>
                 <div className="inner-card"><ResourceMeta resource={next.resource} /></div>
                 <div className="row">
                   <a className="btn btn-primary" href={next.resource.url} target="_blank" rel="noopener noreferrer"
                     onClick={() => logEvent('resource_open', { topicId: next.topic.topicId, resourceId: next.resource!._id })}>
-                    Open resource <span className="sr-only">(opens in a new tab)</span>
+                    Open resource <Icon name="external" size={16} /><span className="sr-only">(opens in a new tab)</span>
                   </a>
                   <Link className="btn btn-outline" to={`/topics/${next.topic.topicId}`}>View topic</Link>
                 </div>
@@ -101,7 +141,7 @@ export default function DashboardPage() {
             ) : (
               <>
                 <p className="subtle">All resources finished. Check what you learned with the quiz.</p>
-                <div><Link className="btn btn-primary" to={`/quizzes/${next.topic.topicId}`}>Take quiz</Link></div>
+                <div><Link className="btn btn-primary" to={`/quizzes/${next.topic.topicId}`}>Take quiz <Icon name="arrow" /></Link></div>
               </>
             )}
           </div>
@@ -112,13 +152,12 @@ export default function DashboardPage() {
       <section className="card" aria-labelledby="w-due" key="dueSoon">
         <h2 id="w-due">Due soon</h2>
         {data.dueSoon.length === 0 ? <Empty>Nothing due right now.</Empty> : (
-          <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          <ul className="plain">
             {data.dueSoon.map((d) => {
               const l = dueLabel(d.dueDate);
               return (
-                <li key={d.topicId} className="row between" style={{ flexWrap: 'nowrap' }}>
-                  <Link to={`/quizzes/${d.topicId}`} style={{ color: 'var(--text)', textDecoration: 'none', fontSize: '0.9rem', minWidth: 0 }}>Quiz: {d.title}</Link>
-                  <span className={`badge ${l.cls}`}>{l.text}</span>
+                <li key={d.topicId}>
+                  <Link className="due" to={`/quizzes/${d.topicId}`}><span>Quiz: {d.title}</span><span className={`badge ${l.cls}`}>{l.text}</span></Link>
                 </li>
               );
             })}
@@ -129,45 +168,45 @@ export default function DashboardPage() {
     progressOverview: (
       <section className="card" aria-labelledby="w-progress" key="progressOverview">
         <h2 id="w-progress">Progress overview</h2>
-        {data.progressOverview.map((p) => (
-          <div className="progress-item" key={p.topicId}>
-            <div className="progress-label">
-              <Link to={`/topics/${p.topicId}`} style={{ color: 'var(--text)', textDecoration: 'none' }}>
-                {p.title}{p.isCompleted && <span className="sr-only"> (completed)</span>}
-                {p.isCompleted && <span aria-hidden="true"> ✓</span>}
-              </Link>
-              <span>{p.percent}%</span>
-            </div>
-            <div className="track" role="progressbar" aria-valuenow={p.percent} aria-valuemin={0} aria-valuemax={100} aria-label={`${p.title} progress`}>
-              <div className="fill" style={{ width: `${p.percent}%` }} />
-            </div>
-          </div>
-        ))}
+        {active.map(progressItem)}
+        {collapsed.length > 0 && (
+          <details className="progress-item">
+            <summary>Completed topics ({collapsed.length})</summary>
+            {collapsed.map(progressItem)}
+          </details>
+        )}
       </section>
     ),
   };
 
-  const main = order.filter((w) => MAIN_WIDGETS.includes(w));
-  const side = order.filter((w) => !MAIN_WIDGETS.includes(w));
-
   return (
-    <>
-      <div className="page-head">
+    <div data-topic={heroTopic}>
+      <header className="hero">
         <div>
-          <h1>Your dashboard</h1>
-          <p className="subtle">Course: Human-Computer Interaction{user ? ` · Hi, ${user.name}` : ''}</p>
+          <h1>{greeting()}{user ? `, ${user.name.split(' ')[0]}` : ''}</h1>
+          <p>
+            {next?.topic
+              ? <>You've completed {doneCount} of {total} topics. Next up: <strong>{next.topic.title}</strong>.</>
+              : <>You've completed all {total} topics. Retake any quiz to keep it fresh.</>}
+          </p>
         </div>
-        {adaptive && (
+        {heroTopic && <TopicArt topicId={heroTopic} />}
+        <CoursePath topics={data.progressOverview} currentId={next?.topic?.topicId} focusIds={layout.focusTopics.map((f) => f.topicId)} />
+      </header>
+
+      {adaptive && (
+        <div className="layout-bar">
+          <p className="subtle">{layout.locked ? "Your layout is locked. AdaptEdu won't change it." : 'Your layout adapts to your quiz results.'}</p>
           <div className="row">
-            <button className="btn btn-outline" aria-pressed={layout.locked}
+            <button className="btn btn-outline btn-sm" aria-pressed={layout.locked}
               onClick={() => act('/dashboard/lock', 'PATCH', layout.locked ? 'Layout unlocked. AdaptEdu can adapt it again.' : 'Layout locked. AdaptEdu will not change it.')}>
-              {layout.locked ? '🔒 Unlock layout' : 'Lock layout'}
+              <Icon name={layout.locked ? 'lock' : 'unlock'} size={16} /> {layout.locked ? 'Unlock layout' : 'Lock layout'}
             </button>
-            <button className="btn btn-outline" disabled={!layout.canUndo} onClick={() => act('/dashboard/undo', 'POST', 'Previous layout restored.')}>Undo</button>
-            <button className="btn btn-outline" onClick={() => setConfirmReset(true)}>Reset layout</button>
+            <button className="btn btn-outline btn-sm" disabled={!layout.canUndo} onClick={() => act('/dashboard/undo', 'POST', 'Previous layout restored.')}><Icon name="undo" size={16} /> Undo</button>
+            <button className="btn btn-outline btn-sm" onClick={() => setConfirmReset(true)}><Icon name="reset" size={16} /> Reset layout</button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {actionError && <ErrorState message={actionError} />}
       {notice && (
@@ -212,13 +251,13 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="grid-dash">
+      <div className="grid-dash" ref={gridRef}>
         <div className="col">{main.map((w) => widgets[w])}</div>
         <div className="col">{side.map((w) => widgets[w])}</div>
       </div>
 
       {adaptive && (
-        <label className="toggle-row" style={{ marginTop: 20 }}>
+        <label className="switch">
           <input type="checkbox" checked={layout.autoPromoteWeak}
             onChange={(e) => act('/dashboard/preferences', 'PATCH', undefined, { autoPromoteWeak: e.target.checked })} />
           Let AdaptEdu move weak topics to Focus topics automatically
@@ -227,13 +266,10 @@ export default function DashboardPage() {
 
       <section className="feedback-box" aria-labelledby="fb-title">
         <div>
-          <h2 id="fb-title" style={{ fontSize: '1rem' }}>How did it go?</h2>
-          <p style={{ fontSize: '0.9rem' }}>Finished a quiz or a study session? Tell us what you think in a short survey (SUS).</p>
+          <h2 id="fb-title">How did it go?</h2>
+          <p className="subtle">Tell us what you think in a short survey (SUS). It opens a Google Form in a new tab.</p>
         </div>
-        <div style={{ textAlign: 'center' }}>
-          <a className="btn btn-primary" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Give feedback (SUS)</a>
-          <p className="subtle" style={{ fontSize: '0.75rem', marginTop: 4 }}>Opens a Google Form in a new tab</p>
-        </div>
+        <a className="btn btn-outline" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Give feedback (SUS)</a>
       </section>
 
       {confirmReset && (
@@ -246,6 +282,6 @@ export default function DashboardPage() {
           onConfirm={() => { setConfirmReset(false); act('/dashboard/reset', 'POST', 'Layout reset to default course order.'); }}
         />
       )}
-    </>
+    </div>
   );
 }
